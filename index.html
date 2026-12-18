@@ -3,12 +3,22 @@ const categories=['Chest','Back','Squats','Deadlifts'];
 const historyKey='four-lifts-v1',cookieKey='gymBunnySelections';
 const grid=document.getElementById('grid');
 let selected=[],history=[],completedOnScreen=false;
-try{const saved=JSON.parse(localStorage.getItem(historyKey)||'null');if(saved&&Array.isArray(saved.history))history=saved.history.filter(x=>typeof x==='string')}catch{}
+try{const saved=JSON.parse(localStorage.getItem(historyKey)||'null');if(saved&&Array.isArray(saved.history))history=saved.history.filter(x=>typeof x==='string').map(normalizeDate)}catch{}
+function normalizeDate(value){
+ const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ let m=value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+ if(m){const day=+m[1],month=+m[2];if(day>=1&&day<=31&&month>=1&&month<=12)return months[month-1]+', '+String(day).padStart(2,'0')+', '+m[3]}
+ m=value.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+ if(m){const month=months.find(x=>x.toLowerCase()===m[2].toLowerCase());if(month)return month+', '+m[1].padStart(2,'0')+', '+m[3]}
+ m=value.match(/^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})/);
+ if(m){const month=months.find(x=>x.toLowerCase()===m[1].toLowerCase());if(month)return month+', '+m[2].padStart(2,'0')+', '+m[3]}
+ return value;
+}
 function readCookie(){const entry=document.cookie.split('; ').find(x=>x.startsWith(cookieKey+'='));if(!entry)return [];try{const parsed=JSON.parse(decodeURIComponent(entry.slice(cookieKey.length+1)));return Array.isArray(parsed)?categories.filter(x=>parsed.includes(x)):[]}catch{return []}}
 function saveSelections(){document.cookie=cookieKey+'='+encodeURIComponent(JSON.stringify(selected))+'; Max-Age=31536000; Path=/; SameSite=Lax'}
 function clearSelections(){document.cookie=cookieKey+'=; Max-Age=0; Path=/; SameSite=Lax'}
 selected=readCookie();
-function formatDate(date){return String(date.getDate()).padStart(2,'0')+' '+date.toLocaleString('en-GB',{month:'long'})+' '+date.getFullYear()}
+function formatDate(date){return date.toLocaleString('en-US',{month:'long'})+', '+String(date.getDate()).padStart(2,'0')+', '+date.getFullYear()}
 for(const name of categories){
  const button=document.createElement('button');button.type='button';button.className='tile';button.dataset.name=name;
  const img=document.createElement('img');img.src=name.toLowerCase()+'.png';img.alt='Hand-drawn animal exercising';
